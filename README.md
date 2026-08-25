@@ -2,6 +2,8 @@
 
 Live: https://anatolilavra-droid.github.io/Meridian/
 
+Part of my [portfolio](https://anatolilavra-droid.github.io/Portfolio/).
+
 ![Meridian preview](docs/preview.png)
 
 A single-page museum site built around a scroll-scrubbed WebGL corridor:
