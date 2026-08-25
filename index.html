@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Meridian — a museum built around a single idea: that light is a material. Walk its six-room corridor online before you visit.">
+<meta name="theme-color" content="#131217">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23131217'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='58' fill='%23D8A75B' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<title>MERIDIAN — Museum of Contemporary Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --stone:#E4E1D8;
+  --ink:#17161B;
+  --charcoal:#131217;
+  --charcoal-2:#1B1A21;
+  --bronze:#B8873F;
+  --bronze-dim:#8C6A34;
+  --bronze-bright:#D8A75B;
+  --bronze-text:#6B4F26;
+  --plum:#3B3145;
+  --ivory:#F3E9D2;
+  --line-dark:rgba(23,22,27,0.14);
+  --line-light:rgba(243,233,210,0.16);
+  --ff-display:'Fraunces', serif;
+  --ff-mono:'IBM Plex Mono', monospace;
+  --ff-body:'Newsreader', serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:auto;}
+body{
+  background:var(--stone);
+  color:var(--ink);
+  font-family:var(--ff-body);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--bronze);color:var(--ivory);}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+.eyebrow{
+  font-family:var(--ff-mono);
+  font-size:11px;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  font-weight:500;
+}
+.reduced-only{display:none;}
+
+/* ---------- Loader ---------- */
+#loader{
+  position:fixed;inset:0;z-index:200;
+  background:var(--charcoal);
+  color:var(--ivory);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;
+  transition:opacity 1s ease, visibility 1s ease;
+}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.loader-mark{
+  font-family:var(--ff-display);
+  font-size:15px;
+  letter-spacing:0.4em;
+  text-transform:uppercase;
+  opacity:0.85;
+}
+.loader-bar{
+  width:200px;height:1px;background:var(--line-light);position:relative;overflow:hidden;
+}
+.loader-bar::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--bronze-bright);
+  animation:loaderfill 1.6s ease-in-out infinite;
+}
+@keyframes loaderfill{
+  0%{width:0%;left:0;}
+  50%{width:100%;left:0;}
+  51%{width:100%;left:auto;right:0;}
+  100%{width:0%;left:auto;right:0;}
+}
+.loader-caption{font-family:var(--ff-mono);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;opacity:0.55;}
+
+/* ---------- Nav ---------- */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:26px clamp(20px,4vw,56px);
+  color:var(--ivory);
+  transition:background .5s ease, padding .4s ease, border-color .5s ease;
+  border-bottom:1px solid transparent;
+}
+header.solid{
+  background:rgba(19,18,23,0.92);
+  backdrop-filter:blur(10px);
+  padding-top:18px;padding-bottom:18px;
+  border-bottom:1px solid var(--line-light);
+}
+.brand{
+  font-family:var(--ff-display);
+  font-size:19px;
+  letter-spacing:0.16em;
+  font-weight:500;
+}
+nav ul{list-style:none;display:flex;gap:clamp(16px,2.6vw,40px);}
+nav a{
+  font-family:var(--ff-mono);
+  font-size:11px;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  opacity:0.8;
+  position:relative;
+  padding-bottom:3px;
+}
+nav a::after{
+  content:'';position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--bronze-bright);
+  transition:width .35s ease;
+}
+nav a:hover{opacity:1;}
+nav a:hover::after{width:100%;}
+.menu-btn{
+  display:none;
+  flex-direction:column;justify-content:center;gap:5px;
+  width:32px;height:24px;background:none;border:none;cursor:pointer;padding:0;
+}
+.menu-btn span{display:block;width:100%;height:1px;background:var(--ivory);transition:transform .35s ease, opacity .35s ease;}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0;}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+
+.mobile-nav{
+  position:fixed;inset:0;z-index:150;
+  background:var(--charcoal);
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:22px;padding:0 clamp(24px,8vw,64px);
+  transform:translateY(-100%);
+  transition:transform .55s cubic-bezier(.65,0,.35,1);
+}
+.mobile-nav.open{transform:translateY(0);}
+.mobile-nav a{
+  font-family:var(--ff-display);font-style:italic;font-weight:400;
+  font-size:clamp(30px,8vw,44px);color:var(--ivory);
+}
+.mobile-nav .eyebrow{color:var(--bronze-bright);margin-bottom:8px;}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;height:100vh;min-height:640px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  color:var(--ivory);
+  text-align:center;
+  padding-bottom:64px;
+  background:var(--charcoal);
+  overflow:hidden;
+}
+.hero-copy{position:relative;z-index:5;padding:0 24px;}
+.hero-eyebrow{color:var(--bronze-bright);margin-bottom:18px;opacity:0;}
+.hero h1{
+  font-family:var(--ff-display);
+  font-weight:400;
+  font-size:clamp(52px,11vw,148px);
+  line-height:0.92;
+  letter-spacing:-0.01em;
+  opacity:0;
+}
+.hero h1 em{font-style:italic;font-weight:300;color:var(--bronze-bright);}
+.hero-sub{
+  margin-top:22px;
+  font-family:var(--ff-body);
+  font-style:italic;
+  font-weight:300;
+  font-size:clamp(15px,1.6vw,19px);
+  color:rgba(243,233,210,0.72);
+  opacity:0;
+}
+.scroll-cue{
+  margin-top:56px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;
+}
+.scroll-cue span{font-family:var(--ff-mono);font-size:10px;letter-spacing:0.24em;text-transform:uppercase;opacity:0.6;}
+.scroll-line{width:1px;height:38px;background:linear-gradient(var(--bronze-bright),transparent);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
+
+/* ---------- Corridor (WebGL pinned section) ---------- */
+.corridor-wrap{
+  position:relative;
+  background:var(--charcoal);
+}
+#corridor-canvas{
+  position:sticky;top:0;
+  width:100%;height:100vh;
+  display:block;
+}
+.corridor-fallback{
+  display:none;
+  color:var(--ivory);
+  padding:120px clamp(20px,6vw,80px);
+  background:var(--charcoal);
+}
+.corridor-fallback-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:2px;background:var(--line-light);margin-top:40px;
+}
+.corridor-fallback-card{background:var(--charcoal-2);padding:32px 26px;}
+.corridor-fallback-card .num{color:var(--bronze-bright);}
+.corridor-fallback-card h3{font-family:var(--ff-display);font-size:22px;font-weight:400;margin:14px 0 8px;font-style:italic;}
+.corridor-fallback-card p{font-family:var(--ff-mono);font-size:11px;letter-spacing:0.06em;opacity:0.6;line-height:1.7;}
+
+.label-layer{
+  position:absolute;inset:0;pointer-events:none;z-index:6;
+}
+.painting-label{
+  position:absolute;
+  top:50%;
+  width:min(320px,78vw);
+  color:var(--ivory);
+  opacity:0;
+  transform:translateY(24px);
+  transition:none;
+}
+.painting-label.left{left:clamp(20px,6vw,72px);text-align:left;}
+.painting-label.right{right:clamp(20px,6vw,72px);text-align:right;}
+.painting-label .num{color:var(--bronze-bright);display:block;margin-bottom:10px;}
+.painting-label h3{
+  font-family:var(--ff-display);
+  font-style:italic;font-weight:400;
+  font-size:clamp(24px,3vw,34px);
+  line-height:1.12;
+  margin-bottom:10px;
+}
+.painting-label .meta{font-family:var(--ff-mono);font-size:10.5px;letter-spacing:0.09em;opacity:0.6;line-height:1.8;}
+.corridor-hint{
+  position:absolute;bottom:38px;left:50%;transform:translateX(-50%);
+  z-index:6;color:var(--ivory);opacity:0;text-align:center;
+}
+.corridor-hint .eyebrow{opacity:0.55;}
+.corridor-progress{
+  position:absolute;right:clamp(18px,3vw,40px);top:50%;transform:translateY(-50%);
+  width:1px;height:120px;background:var(--line-light);z-index:6;opacity:0;
+}
+.corridor-progress-fill{
+  position:absolute;top:0;left:0;width:100%;height:0%;background:var(--bronze-bright);
+}
+
+/* ---------- About ---------- */
+.section{padding:min(18vw,180px) clamp(20px,6vw,80px);position:relative;}
+.about{
+  display:grid;grid-template-columns:0.9fr 1.1fr;gap:clamp(30px,6vw,90px);
+  align-items:start;
+}
+.about .eyebrow{color:var(--bronze-text);margin-bottom:22px;}
+.about h2{
+  font-family:var(--ff-display);
+  font-weight:400;
+  font-size:clamp(34px,4.4vw,56px);
+  line-height:1.08;
+}
+.about-body p{
+  font-size:clamp(17px,1.6vw,20px);
+  line-height:1.7;
+  font-weight:300;
+  color:rgba(23,22,27,0.82);
+  margin-bottom:22px;
+}
+.about-body p:first-of-type::first-letter{
+  font-family:var(--ff-display);
+  font-size:3.4em;
+  float:left;
+  line-height:0.78;
+  padding-right:10px;
+  padding-top:4px;
+  color:var(--bronze);
+  font-weight:500;
+}
+.stat-row{display:flex;gap:clamp(30px,5vw,64px);margin-top:44px;padding-top:28px;border-top:1px solid var(--line-dark);flex-wrap:wrap;}
+.stat b{display:block;font-family:var(--ff-display);font-size:clamp(26px,2.6vw,34px);font-weight:500;}
+.stat span{font-family:var(--ff-mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.55;}
+
+/* ---------- Exhibitions ---------- */
+.exhibitions{background:var(--ink);color:var(--ivory);}
+.exhibitions .eyebrow{color:var(--bronze-bright);margin-bottom:20px;}
+.exhibitions h2{font-family:var(--ff-display);font-weight:400;font-size:clamp(34px,4.4vw,54px);max-width:14ch;line-height:1.08;margin-bottom:60px;}
+.exh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-light);border-top:1px solid var(--line-light);border-bottom:1px solid var(--line-light);}
+.exh-card{
+  background:var(--ink);padding:clamp(28px,3vw,44px) clamp(22px,2.4vw,32px);
+  position:relative;overflow:hidden;
+  transition:background .5s ease;
+}
+.exh-card:hover{background:var(--charcoal-2);}
+.exh-card .tag{color:var(--bronze-bright);margin-bottom:26px;display:inline-block;}
+.exh-card .status{
+  position:absolute;top:clamp(28px,3vw,44px);right:clamp(22px,2.4vw,32px);
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+  padding:5px 10px;border:1px solid var(--line-light);border-radius:100px;opacity:0.7;
+}
+.exh-card h3{font-family:var(--ff-display);font-style:italic;font-weight:400;font-size:clamp(24px,2.4vw,30px);line-height:1.15;margin-bottom:14px;max-width:16ch;}
+.exh-card p{font-size:15px;line-height:1.65;font-weight:300;color:rgba(243,233,210,0.68);margin-bottom:28px;}
+.exh-card .dates{font-family:var(--ff-mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.5;}
+.exh-card .arrow{
+  display:inline-flex;align-items:center;gap:8px;margin-top:22px;
+  font-family:var(--ff-mono);font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--bronze-bright);
+}
+.exh-card .arrow svg{transition:transform .35s ease;width:14px;height:14px;}
+.exh-card:hover .arrow svg{transform:translateX(6px);}
+
+/* ---------- Visit / footer ---------- */
+.visit{
+  display:grid;grid-template-columns:1.1fr 0.9fr;gap:clamp(30px,6vw,90px);
+}
+.visit h2{font-family:var(--ff-display);font-weight:400;font-style:italic;font-size:clamp(38px,5vw,68px);line-height:1.02;margin-bottom:30px;}
+.visit-detail{display:flex;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line-dark);}
+.visit-detail:last-child{border-bottom:1px solid var(--line-dark);}
+.visit-detail .k{font-family:var(--ff-mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.55;}
+.visit-detail .v{font-family:var(--ff-body);font-size:15px;text-align:right;}
+.plan-btn{
+  margin-top:36px;display:inline-flex;align-items:center;gap:12px;
+  font-family:var(--ff-mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+  background:var(--ink);color:var(--ivory);padding:17px 28px;
+  border:1px solid var(--ink);cursor:pointer;
+  transition:background .3s ease,color .3s ease,transform .3s ease;
+}
+.plan-btn:hover{background:transparent;color:var(--ink);transform:translateY(-2px);}
+.plan-btn:focus-visible, a:focus-visible, button:focus-visible{outline:2px solid var(--bronze);outline-offset:3px;}
+
+footer{
+  background:var(--charcoal);color:var(--ivory);
+  padding:70px clamp(20px,6vw,80px) 30px;
+}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:30px;padding-bottom:50px;border-bottom:1px solid var(--line-light);}
+.footer-brand{font-family:var(--ff-display);font-size:clamp(32px,5vw,58px);font-weight:400;}
+.footer-links{display:flex;gap:clamp(20px,4vw,52px);flex-wrap:wrap;}
+.footer-links a{font-family:var(--ff-mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;opacity:0.65;transition:opacity .3s;}
+.footer-links a:hover{opacity:1;}
+.footer-bottom{display:flex;justify-content:space-between;padding-top:26px;font-family:var(--ff-mono);font-size:10.5px;letter-spacing:0.06em;opacity:0.45;flex-wrap:wrap;gap:10px;}
+
+@media (max-width:860px){
+  nav ul{display:none;}
+  .menu-btn{display:flex;}
+  .about,.visit{grid-template-columns:1fr;}
+  .exh-grid{grid-template-columns:1fr;}
+  .section{padding:100px 22px;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  #corridor-canvas{display:none;}
+  .corridor-fallback{display:block;}
+  .label-layer,.corridor-hint,.corridor-progress{display:none;}
+  .corridor-wrap{height:auto;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-mark">MERIDIAN</div>
+  <div class="loader-bar"></div>
+  <div class="loader-caption">Entering gallery…</div>
+</div>
+<script>
+  // Safety net: if Three.js/GSAP fail to load (CDN blocked, offline, etc.)
+  // never leave the visitor stuck behind the loader.
+  setTimeout(function(){
+    var l = document.getElementById('loader');
+    if (l && !l.classList.contains('hidden')){
+      l.classList.add('hidden');
+      var canvas = document.getElementById('corridor-canvas');
+      var fallback = document.getElementById('corridorFallback');
+      if (typeof THREE === 'undefined' || typeof gsap === 'undefined'){
+        if (canvas) canvas.style.display = 'none';
+        if (fallback) fallback.style.display = 'block';
+      }
+    }
+  }, 4500);
+</script>
+
+<header id="siteHeader">
+  <div class="brand">MERIDIAN</div>
+  <nav>
+    <ul>
+      <li><a href="#corridor">Collection</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#exhibitions">Exhibitions</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="mobile-nav" id="mobileNav">
+  <span class="eyebrow">Navigate</span>
+  <a href="#corridor">Collection</a>
+  <a href="#about">About</a>
+  <a href="#exhibitions">Exhibitions</a>
+  <a href="#visit">Visit</a>
+</div>
+
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow hero-eyebrow">Est. 1962 — Hall of Light, Room 01–06</div>
+    <h1>Walk into<br><em>the light.</em></h1>
+    <p class="hero-sub">A museum built around a single idea: that light is a material, and every room is a brushstroke.</p>
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll to enter</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="corridor-wrap" id="corridor">
+  <canvas id="corridor-canvas"></canvas>
+  <div class="label-layer" id="labelLayer"></div>
+  <div class="corridor-hint" id="corridorHint">
+    <span class="eyebrow">Room <span id="roomNow">01</span> / 06</span>
+  </div>
+  <div class="corridor-progress"><div class="corridor-progress-fill" id="corridorProgressFill"></div></div>
+
+  <div class="corridor-fallback reduced-only" id="corridorFallback">
+    <span class="eyebrow" style="color:var(--bronze-bright)">The Collection</span>
+    <h2 style="font-family:var(--ff-display);font-weight:400;font-style:italic;font-size:clamp(30px,4vw,50px);margin-top:16px;">Six rooms, six ways of looking</h2>
+    <div class="corridor-fallback-grid" id="fallbackGrid"></div>
+  </div>
+</div>
+
+<section class="section about" id="about">
+  <div>
+    <div class="eyebrow">About Meridian</div>
+    <h2>A gallery for the way light changes a room.</h2>
+  </div>
+  <div class="about-body">
+    <p>Meridian opened as a single skylit hall in 1962, built around the belief that a painting is never finished — it keeps changing hands with the sun. Sixty years on, the collection has grown to six rooms, each tuned to a different quality of light, from the flat grey of a winter window to the last gold minute before a gallery closes.</p>
+    <p>We keep the walls quiet on purpose. Nothing here is meant to compete with the work — not the frames, not the floor, not even the wall labels, which are set in the same plain caption face our founding curator used on her very first index cards.</p>
+    <div class="stat-row">
+      <div class="stat"><b>6</b><span>Rooms</span></div>
+      <div class="stat"><b>214</b><span>Works on view</span></div>
+      <div class="stat"><b>1962</b><span>Founded</span></div>
+      <div class="stat"><b>41</b><span>Living artists shown</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section exhibitions" id="exhibitions">
+  <div class="eyebrow">Now Showing</div>
+  <h2>Three exhibitions worth the walk.</h2>
+  <div class="exh-grid" id="exhGrid"></div>
+</section>
+
+<section class="section visit" id="visit">
+  <div>
+    <h2>Plan your visit.</h2>
+    <button class="plan-btn" type="button">
+      Reserve a time
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <div>
+    <div class="visit-detail"><span class="k">Hours</span><span class="v">Tue–Sun, 10:00–18:00<br>Thu until 21:00</span></div>
+    <div class="visit-detail"><span class="k">Address</span><span class="v">14 Meridian Lane<br>Old Quarter District</span></div>
+    <div class="visit-detail"><span class="k">Admission</span><span class="v">General 320₴ · Under 18 free</span></div>
+    <div class="visit-detail"><span class="k">Access</span><span class="v">Level entry, tactile guides<br>available at the desk</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">MERIDIAN</div>
+    <div class="footer-links">
+      <a href="#corridor">Collection</a>
+      <a href="#exhibitions">Exhibitions</a>
+      <a href="#visit">Visit</a>
+      <a href="#about">About</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© Meridian Museum of Contemporary Light</span>
+    <span>14 Meridian Lane, Old Quarter District</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     DATA — the six rooms of the corridor
+     ============================================================ */
+  var ROOMS = [
+    { title:"Low Tide at Dusk", artist:"Ingrid Solberg", year:"2024", medium:"Oil and pigment on linen", side:"left",  hue:0.08, mood:"warm" },
+    { title:"The Weight of Small Rooms", artist:"Amara Osei", year:"2023", medium:"Bronze and cast resin", side:"right", hue:0.62, mood:"cool" },
+    { title:"Interior, No Exit", artist:"Tomas Reyes", year:"2022", medium:"Oil on canvas", side:"left",  hue:0.03, mood:"warm" },
+    { title:"Everything We Kept", artist:"Mei-Lin Cho", year:"2024", medium:"Mixed media assemblage", side:"right", hue:0.75, mood:"cool" },
+    { title:"Silence, Repeated", artist:"Jonas Wren", year:"2021", medium:"Charcoal and gold leaf on paper", side:"left",  hue:0.11, mood:"warm" },
+    { title:"Marrow", artist:"Ines Kavanagh", year:"2023", medium:"Marble and steel", side:"right", hue:0.58, mood:"cool" }
+  ];
+
+  var EXHIBITIONS = [
+    { tag:"Gallery East", status:"Now Showing", title:"Rooms Without Doors", desc:"Six painters treat the interior as a psychological space rather than a stage set.", dates:"12 Jun — 30 Aug" },
+    { tag:"Gallery West", status:"Closing Soon", title:"A Slower Kind of Bronze", desc:"New cast-metal work exploring patina as a record of time rather than damage.", dates:"Until 3 Aug" },
+    { tag:"Skylit Hall", status:"Opening Sept", title:"The Last Gold Minute", desc:"A single-room commission built entirely around the museum's closing light.", dates:"14 Sept —" }
+  ];
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ============================================================
+     Populate fallback + exhibitions grid (always, cheap DOM)
+     ============================================================ */
+  function buildFallbackGrid(){
+    var grid = document.getElementById('fallbackGrid');
+    ROOMS.forEach(function(r, i){
+      var card = document.createElement('div');
+      card.className = 'corridor-fallback-card';
+      card.innerHTML = '<span class="eyebrow num">ROOM 0'+(i+1)+'</span><h3>'+r.title+'</h3><p>'+r.artist+', '+r.year+' — '+r.medium+'</p>';
+      grid.appendChild(card);
+    });
+  }
+  function buildExhibitions(){
+    var grid = document.getElementById('exhGrid');
+    EXHIBITIONS.forEach(function(e){
+      var card = document.createElement('div');
+      card.className = 'exh-card';
+      card.innerHTML =
+        '<span class="eyebrow tag">'+e.tag+'</span>'+
+        '<span class="status">'+e.status+'</span>'+
+        '<h3>'+e.title+'</h3>'+
+        '<p>'+e.desc+'</p>'+
+        '<div class="dates">'+e.dates+'</div>'+
+        '<div class="arrow">View exhibition <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>';
+      grid.appendChild(card);
+    });
+  }
+  buildFallbackGrid();
+  buildExhibitions();
+
+  /* ============================================================
+     Mobile menu
+     ============================================================ */
+  var menuBtn = document.getElementById('menuBtn');
+  var mobileNav = document.getElementById('mobileNav');
+  function closeMenu(){
+    mobileNav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  menuBtn.addEventListener('click', function(){
+    var open = mobileNav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  mobileNav.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', closeMenu);
+  });
+
+  /* ============================================================
+     Hard dependency check — if GSAP/ScrollTrigger didn't load
+     (blocked CDN, offline, ad-blocker), reveal everything plainly
+     instead of leaving the page stuck at opacity:0.
+     ============================================================ */
+  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined'){
+    document.querySelectorAll('.hero-eyebrow, .hero h1, .hero-sub, .scroll-cue').forEach(function(el){
+      el.style.opacity = '1'; el.style.transform = 'none';
+    });
+    document.getElementById('loader').classList.add('hidden');
+    document.getElementById('corridor-canvas').style.display = 'none';
+    document.getElementById('labelLayer').style.display = 'none';
+    document.getElementById('corridorHint').style.display = 'none';
+    var cp = document.querySelector('.corridor-progress'); if (cp) cp.style.display = 'none';
+    document.getElementById('corridorFallback').style.display = 'block';
+    return;
+  }
+
+  /* ============================================================
+     Header solid-on-scroll
+     ============================================================ */
+  var header = document.getElementById('siteHeader');
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.create({
+    start: 60, end: 99999,
+    onUpdate: function(self){ header.classList.toggle('solid', self.scroll() > 60); }
+  });
+
+  /* ============================================================
+     Hero entrance timeline
+     ============================================================ */
+  var heroTl = gsap.timeline({ delay:0.3 });
+  heroTl.to('.hero-eyebrow', { opacity:1, y:0, duration:0.9, ease:'power2.out' }, 0)
+        .fromTo('.hero h1', { opacity:0, y:34 }, { opacity:1, y:0, duration:1.1, ease:'power3.out' }, 0.12)
+        .fromTo('.hero-sub', { opacity:0, y:20 }, { opacity:1, y:0, duration:0.9, ease:'power2.out' }, 0.4)
+        .to('.scroll-cue', { opacity:1, duration:0.8 }, 0.7);
+
+  gsap.to('.hero-copy', {
+    yPercent: 30, opacity: 0.2, ease:'none',
+    scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:true }
+  });
+
+  /* ============================================================
+     If reduced motion (or no WebGL) — show static fallback, skip 3D
+     ============================================================ */
+  function supportsWebGL(){
+    try{
+      var c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+    }catch(e){ return false; }
+  }
+
+  if (reduceMotion || !supportsWebGL() || typeof THREE === 'undefined'){
+    document.getElementById('corridor-canvas').style.display = 'none';
+    document.getElementById('labelLayer').style.display = 'none';
+    document.getElementById('corridorHint').style.display = 'none';
+    document.querySelector('.corridor-progress').style.display = 'none';
+    document.getElementById('corridorFallback').style.display = 'block';
+    document.getElementById('loader').classList.add('hidden');
+  } else {
+    try{
+      initCorridor();
+    }catch(err){
+      document.getElementById('corridor-canvas').style.display = 'none';
+      document.getElementById('labelLayer').style.display = 'none';
+      document.getElementById('corridorHint').style.display = 'none';
+      document.querySelector('.corridor-progress').style.display = 'none';
+      document.getElementById('corridorFallback').style.display = 'block';
+      document.getElementById('loader').classList.add('hidden');
+    }
+  }
+
+  /* ============================================================
+     THE CORRIDOR — Three.js scroll-scrubbed walkthrough
+     ============================================================ */
+  function initCorridor(){
+    var SPACING = 15;               // distance between rooms along Z
+    var START_Z = 10;                // camera starting Z (threshold)
+    var corridorLength = ROOMS.length * SPACING;
+    var travelEndZ = START_Z - corridorLength;
+
+    var canvas = document.getElementById('corridor-canvas');
+    var renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    var scene = new THREE.Scene();
+    var bgColor = new THREE.Color(0x131217);
+    scene.background = bgColor;
+    scene.fog = new THREE.FogExp2(0x131217, 0.035);
+
+    var camera = new THREE.PerspectiveCamera(52, window.innerWidth/window.innerHeight, 0.1, 200);
+    camera.position.set(0, 1.6, START_Z);
+
+    function resize(){
+      var w = canvas.clientWidth || window.innerWidth;
+      var h = canvas.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w/h;
+      camera.updateProjectionMatrix();
+    }
+
+    /* ---------- Floor ---------- */
+    var floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 512; floorCanvas.height = 512;
+    (function(){
+      var ctx = floorCanvas.getContext('2d');
+      ctx.fillStyle = '#0f0e13'; ctx.fillRect(0,0,512,512);
+      ctx.strokeStyle = 'rgba(184,135,63,0.10)'; ctx.lineWidth = 1;
+      for (var i=0;i<=8;i++){
+        ctx.beginPath(); ctx.moveTo(i*64,0); ctx.lineTo(i*64,512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,i*64); ctx.lineTo(512,i*64); ctx.stroke();
+      }
+    })();
+    var floorTex = new THREE.CanvasTexture(floorCanvas);
+    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+    floorTex.repeat.set(2, corridorLength/8);
+    var floorGeo = new THREE.PlaneGeometry(10, corridorLength + 40);
+    var floorMat = new THREE.MeshStandardMaterial({ map:floorTex, color:0x2a2730, roughness:0.35, metalness:0.25 });
+    var floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI/2;
+    floor.position.set(0, -1.6, START_Z - corridorLength/2);
+    scene.add(floor);
+
+    /* ---------- Ambient / base light ---------- */
+    var ambient = new THREE.AmbientLight(0x3b3145, 0.55);
+    scene.add(ambient);
+    var camLight = new THREE.PointLight(0x8c6a34, 0.6, 14, 2);
+    camera.add(camLight);
+    scene.add(camera);
+
+    /* ---------- Painting texture generator ---------- */
+    function paintingTexture(hue, mood){
+      var c = document.createElement('canvas');
+      c.width = 512; c.height = 640;
+      var ctx = c.getContext('2d');
+      var base = mood === 'warm' ? [22,18,15] : [14,17,22];
+      ctx.fillStyle = 'rgb('+base.join(',')+')';
+      ctx.fillRect(0,0,c.width,c.height);
+
+      function hsl(h,s,l,a){ return 'hsla('+Math.round(h*360)+','+s+'%,'+l+'%,'+a+')'; }
+
+      var grad = ctx.createRadialGradient(c.width*0.5, c.height*0.42, 20, c.width*0.5, c.height*0.5, c.width*0.85);
+      grad.addColorStop(0, hsl(hue, 55, mood==='warm'?46:38, 0.9));
+      grad.addColorStop(0.55, hsl(hue+0.05, 40, 22, 0.85));
+      grad.addColorStop(1, hsl(hue-0.05, 30, 8, 1));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,c.width,c.height);
+
+      // gestural strokes
+      var strokes = 5 + Math.floor(Math.random()*4);
+      for (var i=0;i<strokes;i++){
+        ctx.save();
+        ctx.globalAlpha = 0.16 + Math.random()*0.22;
+        ctx.strokeStyle = hsl(hue + (Math.random()-0.5)*0.12, 60, 70, 1);
+        ctx.lineWidth = 6 + Math.random()*40;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        var x1 = Math.random()*c.width, y1 = Math.random()*c.height;
+        var x2 = x1 + (Math.random()-0.5)*300, y2 = y1 + (Math.random()-0.5)*400;
+        ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+        ctx.restore();
+      }
+      // fine speckle for texture
+      ctx.globalAlpha = 0.5;
+      for (var s=0; s<900; s++){
+        ctx.fillStyle = hsl(hue+ (Math.random()-0.5)*0.08, 30, Math.random()*40+10, Math.random()*0.4);
+        ctx.fillRect(Math.random()*c.width, Math.random()*c.height, 1.4, 1.4);
+      }
+      ctx.globalAlpha = 1;
+      // vignette
+      var vg = ctx.createRadialGradient(c.width/2,c.height/2, c.width*0.2, c.width/2,c.height/2, c.width*0.75);
+      vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.55)');
+      ctx.fillStyle = vg; ctx.fillRect(0,0,c.width,c.height);
+
+      var tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    /* ---------- Build rooms: frame + painting + spotlight + label anchor ---------- */
+    var wallOffset = 4.3;
+    var roomObjects = [];
+    var frameGeo = new THREE.BoxGeometry(2.6, 3.4, 0.12);
+    var frameMat = new THREE.MeshStandardMaterial({ color:0xB8873F, roughness:0.4, metalness:0.65 });
+    var paintingGeo = new THREE.PlaneGeometry(2.3, 3.1);
+
+    ROOMS.forEach(function(room, i){
+      var z = START_Z - (i+1)*SPACING;
+      var x = room.side === 'left' ? -wallOffset : wallOffset;
+      var facing = room.side === 'left' ? Math.PI/2 * -1 : Math.PI/2;
+
+      var frame = new THREE.Mesh(frameGeo, frameMat);
+      frame.position.set(x, 1.7, z);
+      frame.rotation.y = facing;
+      scene.add(frame);
+
+      var tex = paintingTexture(room.hue, room.mood);
+      var paintingMat = new THREE.MeshStandardMaterial({ map:tex, roughness:0.85, metalness:0.05, emissive:0x000000 });
+      var painting = new THREE.Mesh(paintingGeo, paintingMat);
+      painting.position.set(x + (room.side==='left'? 0.07 : -0.07), 1.7, z);
+      painting.rotation.y = facing;
+      scene.add(painting);
+
+      var spot = new THREE.SpotLight(0xF3E9D2, 0, 12, Math.PI/6.5, 0.5, 1.4);
+      spot.position.set(x + (room.side==='left'? 1.6 : -1.6), 4.4, z + 1.2);
+      spot.target = painting;
+      scene.add(spot);
+      scene.add(spot.target);
+
+      roomObjects.push({ z:z, spot:spot, mesh:painting });
+    });
+
+    /* ---------- Dust particles ---------- */
+    var particleCount = 260;
+    var positions = new Float32Array(particleCount*3);
+    for (var p=0;p<particleCount;p++){
+      positions[p*3]   = (Math.random()-0.5)*8;
+      positions[p*3+1] = Math.random()*4 - 0.5;
+      positions[p*3+2] = START_Z - Math.random()*corridorLength;
+    }
+    var pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    var pMat = new THREE.PointsMaterial({ color:0xF3E9D2, size:0.02, transparent:true, opacity:0.35, blending:THREE.AdditiveBlending, depthWrite:false });
+    var particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    /* ---------- Scroll-driven camera dolly ---------- */
+    var labelLayer = document.getElementById('labelLayer');
+    var labelEls = ROOMS.map(function(room, i){
+      var el = document.createElement('div');
+      el.className = 'painting-label ' + room.side;
+      el.innerHTML = '<span class="eyebrow num">ROOM 0'+(i+1)+'</span><h3>'+room.title+'</h3><div class="meta">'+room.artist+', '+room.year+'<br>'+room.medium+'</div>';
+      labelLayer.appendChild(el);
+      return el;
+    });
+    var roomNowEl = document.getElementById('roomNow');
+    var progressFillEl = document.getElementById('corridorProgressFill');
+    var loaderEl = document.getElementById('loader');
+
+    var pinDistance = window.innerHeight * ROOMS.length * 1.15;
+
+    ScrollTrigger.create({
+      trigger: '#corridor',
+      start: 'top top',
+      end: '+=' + pinDistance,
+      pin: true,
+      scrub: 0.6,
+      onUpdate: function(self){
+        var t = self.progress; // 0..1
+        camera.position.z = THREE.MathUtils.lerp(START_Z, travelEndZ, t);
+        camera.position.x = Math.sin(t * Math.PI * ROOMS.length) * 0.35;
+        camera.position.y = 1.6 + Math.sin(t * Math.PI * 2) * 0.08;
+
+        // look slightly toward nearest room
+        var nearest = roomObjects.reduce(function(a,b){
+          return Math.abs(b.z - camera.position.z) < Math.abs(a.z - camera.position.z) ? b : a;
+        });
+        var lookX = THREE.MathUtils.clamp((nearest.z - camera.position.z), -1, 1) * -0.6;
+        camera.lookAt(camera.position.x + lookX, 1.6, camera.position.z - 5);
+
+        progressFillEl.style.height = (t*100) + '%';
+        var roomIdx = Math.min(ROOMS.length, Math.max(1, Math.round(t*ROOMS.length)));
+        roomNowEl.textContent = String(roomIdx).padStart(2,'0');
+
+        // labels + spotlight intensity based on proximity
+        roomObjects.forEach(function(r, i){
+          var dist = Math.abs(r.z - camera.position.z);
+          var proximity = THREE.MathUtils.clamp(1 - dist/7.5, 0, 1);
+          r.spot.intensity = proximity * 3.2;
+          var el = labelEls[i];
+          el.style.opacity = proximity > 0.35 ? String((proximity-0.35)/0.65) : '0';
+          el.style.transform = 'translateY(' + (24 - proximity*24) + 'px)';
+        });
+      },
+      onLeave: function(){},
+      onEnterBack: function(){}
+    });
+
+    gsap.to('.corridor-hint', { opacity:1, delay:0.4, duration:1,
+      scrollTrigger:{ trigger:'.hero', start:'bottom 90%', end:'bottom 40%', scrub:true }
+    });
+    gsap.to('.corridor-progress', { opacity:1, duration:1,
+      scrollTrigger:{ trigger:'.hero', start:'bottom 90%', end:'bottom 40%', scrub:true }
+    });
+
+    /* ---------- Render loop ---------- */
+    var clock = new THREE.Clock();
+    function animate(){
+      requestAnimationFrame(animate);
+      var t = clock.getElapsedTime();
+      var posAttr = pGeo.attributes.position;
+      for (var i=0;i<particleCount;i++){
+        posAttr.array[i*3+1] += Math.sin(t*0.3 + i) * 0.0006;
+      }
+      posAttr.needsUpdate = true;
+      renderer.render(scene, camera);
+    }
+
+    // small delay so fonts/scene settle before reveal
+    setTimeout(function(){
+      loaderEl.classList.add('hidden');
+      ScrollTrigger.refresh();
+    }, 700);
+
+    animate();
+  }
+
+})();
+</script>
+</body>
+</html>
